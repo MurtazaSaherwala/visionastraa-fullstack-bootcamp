@@ -1,4 +1,5 @@
 #root {
+  justify-content: center;
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
@@ -41,6 +42,17 @@
   color: #888;
 }
 
+.vehicle-card {
+  border : 1px solid #ccc;
+  padding: 16px;
+  width: 250px;
+  border-radius: 8px;
+}
+
+.vehicle-card button {
+  margin-top: 10px;
+}
+
 .battery-bar {
   width: 200px;
   height: 20px;
@@ -57,3 +69,19 @@
 .high{
   color: green;
 }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.serviceForm {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap : 20px;
+}
+

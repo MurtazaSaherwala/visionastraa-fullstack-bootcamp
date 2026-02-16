@@ -1,6 +1,7 @@
 import './App.css'
 import Navbar from './components/Navbar'
 import AppRoutes from './routes/AppRoutes'
+import AddVehicleForm from './components/AddVehicleForm';
 
 
 
@@ -46,5 +47,4 @@ return (
 }
 
 export default App
-
 
