@@ -5,10 +5,10 @@
 ## 🎥 Recorded Sessions
 
 **Morning Session Recording:**  
-👉 _[Add YouTube Link Here]_
+👉 https://www.youtube.com/watch?v=0e-lMtMHokU
 
 **Afternoon Session Recording:**  
-👉 _[Add YouTube Link Here]_
+👉 https://www.youtube.com/watch?v=PvfNLxt1aMM
 
 ---
 
