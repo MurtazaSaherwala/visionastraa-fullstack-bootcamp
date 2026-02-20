@@ -1,155 +1,143 @@
-# Day 13 — MongoDB Integration, Mongoose & Persistent Backend Architecture
+# Day 15 — Production-Ready Authentication with JWT & Route Protection
 
 ---
 
-## 🎥 Lecture Recordings
+## 🎥 Recorded Sessions
 
 **Morning Session Recording:**  
-👉 https://www.youtube.com/watch?v=jb-v75jtwNs
+👉 _[Add YouTube Link Here]_
 
 **Afternoon Session Recording:**  
-👉 https://www.youtube.com/watch?v=f6SVamwyvEU
----
-
-## 🧠 Work Summary
-
-Day 13 marked the transition from an in-memory backend (arrays) to a **real, database-backed system using MongoDB Atlas and Mongoose**.
-
-The focus of the day was on understanding why databases are necessary in production systems and how to properly integrate MongoDB into a Node.js + Express backend.
-
-Key activities included:
-
-- Understanding persistence and why arrays are not suitable for production
-- Introduction to MongoDB and NoSQL thinking
-- Setting up a MongoDB Atlas cloud cluster
-- Managing environment variables securely using `.env`
-- Installing and configuring Mongoose
-- Designing and implementing a `Vehicle` schema
-- Applying schema-level validation (required fields, min/max, unique constraints)
-- Refactoring GET, POST, PUT, DELETE routes to use database operations
-- Performing a full system test to verify persistence
-- Recapping complete backend architecture flow
-
-By the end of the day, the backend was no longer a demo — it became a **persistent, validated, production-style API**.
+👉 _[Add YouTube Link Here]_
 
 ---
 
-## 🏗️ Architecture Recap
+## 📌 Work Summary
 
-Client (Postman / Frontend)
-↓
-Express Routes
-↓
-Mongoose Models
-↓
-MongoDB Atlas (Cloud)
-↓
-Persistent Storage
+Day 15 focused on building a **production-level authentication foundation** for a full-stack application.
 
+We transitioned from open APIs to secure, protected APIs and implemented a complete authentication system using:
 
-Core principle reinforced:
+- User schema design with validation
+- Password hashing using bcrypt
+- Login verification with bcrypt.compare()
+- JWT-based stateless authentication
+- Route-level middleware protection
 
-> CRUD logic stays the same — storage changes.
+Students implemented:
+
+1. A secure **User model** with required fields and validation.
+2. A **register route** that hashes passwords before storing them.
+3. A **login route** that verifies hashed passwords and generates JWT tokens.
+4. A reusable **authentication middleware** that verifies tokens.
+5. A protected route (`/api/admin/fleet`) requiring a valid JWT.
+
+The full authentication flow was tested end-to-end:
+
+- Register → Password hashed
+- Login → Token issued
+- Protected route → Token verified via middleware
+
+This session emphasized real-world backend architecture and security responsibilities.
 
 ---
 
-## 📚 Reference Links
+## 🔐 Reference Links
 
-- MongoDB Atlas: https://www.mongodb.com/atlas
-- MongoDB Documentation: https://www.mongodb.com/docs/
-- Mongoose Documentation: https://mongoosejs.com/docs/
-- Express.js Documentation: https://expressjs.com/
-- dotenv Documentation: https://www.npmjs.com/package/dotenv
+- bcrypt Documentation: https://www.npmjs.com/package/bcryptjs  
+- jsonwebtoken Documentation: https://www.npmjs.com/package/jsonwebtoken  
+- Express Middleware Guide: https://expressjs.com/en/guide/using-middleware.html  
+- JWT Introduction (Conceptual): https://jwt.io/introduction  
 
 ---
 
 ## 🎯 Learnings & Outcomes
 
-By the end of Day 13, students were able to:
+By the end of Day 15, students were able to:
 
-- Explain why persistence is required in backend systems
-- Differentiate between SQL and NoSQL databases
-- Understand document-based storage and BSON
-- Set up and configure a MongoDB Atlas cloud database
-- Use environment variables securely instead of hardcoding secrets
-- Connect Express to MongoDB using Mongoose
-- Design a structured schema with validations
-- Implement full CRUD operations using asynchronous database calls
-- Handle duplicate records and validation errors properly
-- Confirm persistence by restarting the server and verifying data remains
+- Design a secure User schema with validation and unique constraints.
+- Hash passwords properly using bcrypt with salt rounds.
+- Verify login credentials securely without comparing plaintext.
+- Generate JWT tokens using `jwt.sign()` with expiration.
+- Use environment variables to store secret keys securely.
+- Create authentication middleware using `jwt.verify()`.
+- Protect specific routes using route-level middleware.
+- Understand stateless authentication architecture.
+- Build a complete, production-level authentication flow.
 
-Students now understand how a real SaaS-style backend stores, validates, and retrieves data.
+Students moved from “building APIs” to **building secure backend systems**.
 
 ---
 
 ## ⚠️ Blockers & Risks
 
-Common issues students may face:
+Students may face the following challenges:
 
-- 403 errors due to MongoDB Atlas IP not being whitelisted
-- Cluster paused in free tier
-- Incorrect `.env` configuration or missing `MONGO_URI`
-- Forgetting to use `async/await`
-- Not using `{ new: true }` in update operations
-- Forgetting `runValidators: true` during updates
-- Misunderstanding that `unique: true` is not a validation but a database index
-- Not handling duplicate key error (11000)
-- Returning incorrect HTTP status codes
-- Forgetting to restart server after schema changes
+- Forgetting to use `await` with bcrypt.hash() or bcrypt.compare().
+- Accidentally returning password in API responses.
+- Hardcoding JWT secret instead of using environment variables.
+- Forgetting to set token expiration.
+- Incorrect Authorization header format (`Bearer <token>`).
+- Missing `next()` in middleware.
+- Not handling invalid or expired tokens properly.
+- Confusing authentication (identity verification) with authorization (permission control).
+
+Security misconfigurations at this stage can lead to serious vulnerabilities in production systems.
 
 ---
 
 ## 🛠 Skills Used
 
-- Node.js
-- Express.js
-- MongoDB Atlas (Cloud Database)
-- Mongoose ODM
-- Schema Design
-- Schema-Level Validation
-- Asynchronous Programming (async/await)
-- RESTful API Design
-- HTTP Status Code Discipline
-- Environment Variable Management
-- Error Handling & Debugging
-- Backend Architecture Thinking
-- Data Integrity & Validation Strategy
+- MongoDB schema design with Mongoose
+- Data validation and unique constraints
+- Password hashing with bcrypt
+- Asynchronous programming with async/await
+- JWT token generation and verification
+- Environment variable management (.env)
+- Express middleware architecture
+- Route-level protection
+- HTTP status code handling (401, 400, 201)
+- API testing using Postman
+- Security-first backend thinking
 
 ---
 
-## 📝 Assignments
+## 🧪 Assignments
 
-### 🟢 Assignment 1 — Normal
+### 🟢 Assignment 1 — Normal: Secure Profile Route
 
 **Problem Statement:**  
-Extend the Vehicle API by adding a dedicated route to update only the battery percentage of a vehicle and automatically push that update into `battery_history`. Ensure schema validations are enforced and proper HTTP status codes are returned.
+Create a protected route `/api/profile` that returns the logged-in user’s basic information. The route must:
 
-Focus:  
-- Update logic  
-- Embedded document updates  
-- Validation during update  
-- Clean response handling  
+- Use authentication middleware.
+- Extract user ID from the verified JWT.
+- Fetch user from the database.
+- Return user details without password.
+
+Goal: Reinforce middleware usage and secure user data retrieval.
 
 ---
 
-### 🔴 Assignment 2 — Hard
+### 🔴 Assignment 2 — Hard: Role-Based Admin Protection
 
 **Problem Statement:**  
-Refactor the current backend into a structured architecture by separating routes, controllers, and models. Ensure that all CRUD operations are handled through controllers and that error handling is consistent across the system.
+Enhance the `/api/admin/fleet` route so that:
 
-Focus:  
-- Project structure discipline  
-- Separation of concerns  
-- Maintainable backend architecture  
-- Clean code organization  
+- Only users with role `"admin"` can access it.
+- If a logged-in user with role `"user"` tries to access, return 403 Forbidden.
+- Middleware should first verify token, then check role.
+
+Goal: Implement basic authorization logic on top of authentication.
 
 ---
 
-## 🚀 Final Note
+## 🏁 Final Note
 
-Day 13 marks a major milestone:
+Day 15 established the **security foundation of a production backend**:
 
-> Your backend is now persistent, validated, and structured.
+- Passwords are never stored directly.
+- Tokens prove identity.
+- Middleware enforces protection.
+- Protected routes require proof.
 
-This is no longer a temporary demo —  
-this is the foundation of real-world backend engineering.
+This is the beginning of professional backend engineering.

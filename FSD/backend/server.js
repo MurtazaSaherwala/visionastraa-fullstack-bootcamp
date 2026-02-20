@@ -1,10 +1,19 @@
 require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
-const Vehicle = require("./models/Vehicle.js")
+const authRoutes = require("./routes/authRoutes");
+const dataRoutes = require("./routes/dataRoutes")
 
 const app = express();
 app.use(express.json())
+
+// const crypto = require("crypto");
+// const hash = crypto.createHash("sha256")
+// .update("hello124")
+// .digest("hex");
+// console.log(hash);
+// 27cc6994fc1c01ce6659c6bddca9b69c4c6a9418065e612c69d110b3f7b11f8a
+// 0adab7ae55361051e894624d2e8f35438e7193f160c8de94e72190142cb02d12
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
@@ -18,81 +27,9 @@ mongoose.connect(process.env.MONGO_URI)
     console.error("DB connection failed:", err.message);
   });
 
-app.get("/api/vehicles", async (req, res) => {
-  try {
-    const vehicles = await Vehicle.find();
-    //const vehicles = await Vehicle.findOne({VIN : "12345"});
-    //const vehicles = await Vehicle.findById(id);
-    //const vehicles = await Vehicle.find({batter_percentage : {$lt : 20}});
-    res.status(200).json(vehicles);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({message : error.message});
-  }
-});
+app.use("/api/auth", authRoutes);
+app.use("/api/data" , dataRoutes);
 
-app.get("/api/vehicles/:id", async (req, res) => {
-  try {
-    const vehicles = await Vehicle.findById(req.params.id);
-    res.status(200).json(vehicles);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({message : error.message});
-  }
-});
-
-app.post("/api/vehicles", async (req, res) => {
-  try{
-    const { battery_percentage } = req.body;
-
-    const vehicle = new Vehicle ({
-      ...req.body,
-      battery_history : [
-        {percentage : battery_percentage}
-      ]
-    });
-    await vehicle.save();
-
-    res.status(201).json(vehicle);
-  } catch (error) {
-    if (error.code === 11000){
-      res.status(400).json({message : "Vehicle VIN already exists"})
-    }
-    console.error(error);
-    res.status(400).json({message : error.message})
-  }
-});
-
-
-app.put("/api/vehicles/:id", async (req, res) => {
-  try {
-    const updatedVehicle = await Vehicle.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new : true , runValidators : true}
-    );
-
-    if (!updatedVehicle) {
-      return res.status(404).json({message : "Vehicle not found"});
-    }
-
-    res.status(201).json(updatedVehicle);
-  } catch (error) {
-      res.status(400).json({message : error.message});
-  }
-});
-
-app.delete("/api/vehicles/:id", async (req, res) => {
-  try {
-    const deletedVehicle = await Vehicle.findByIdAndDelete(req.params.id);
-
-    if(!deletedVehicle){
-      return res.status(404).json({message : "Vehicle not found"});
-    }
-
-    res.json({message : "Vehicle deleted successfully",
-      deletedVehicle : deletedVehicle})
-  } catch (error) {
-    res.status(500).json({message : error.message});
-  }
-});
+app.get("/", (req, res) => {
+  res.json({ message : "Server is running" })
+})
