@@ -1,19 +1,61 @@
-import { useContext } from "react";
-import { AuthContext } from "./context/AuthContext";
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
+import { useEffect, useState } from "react";
+import MapView from "./components/MapView";
+import Spinner from "./components/Spinner";
+import { useGeolocation } from "./hooks/useGeolocation";
+import { fetchStations } from "./services/stationService";
 
 function App() {
+  const { location, error, loading } = useGeolocation();
+  const [stations, setStations] = useState([]);
+  const [stationLoading, setStationLoading] = useState(false);
+  const [stationError, setStationError] = useState(null);
 
-  const { token, loading } = useContext(AuthContext);
+  useEffect(() => {
+    if (!location) return;
 
-  if (loading) {
-    return <p>Loading...</p>;
-  }
+    async function loadStations() {
+      try {
+        setStationLoading(true);
+        const data = await fetchStations(
+          location.latitude,
+          location.longitude
+        );
+        setStations(data);
+      } catch (err) {
+        setStationError("Failed to load charging stations.");
+      } finally {
+        setStationLoading(false);
+      }
+    }
+
+    loadStations();
+  }, [location]);
+
+  if (loading) return <Spinner />;
 
   return (
     <div>
-      {token ? <Dashboard /> : <Login />}
+      <h1 style={{ textAlign: "center" }}>
+        EV Charging Station Locator
+      </h1>
+
+      {error && (
+        <p style={{ textAlign: "center", color: "red" }}>
+          {error}
+        </p>
+      )}
+
+      {stationError && (
+        <p style={{ textAlign: "center", color: "red" }}>
+          {stationError}
+        </p>
+      )}
+
+      {stationLoading && <Spinner />}
+
+      {location && (
+        <MapView location={location} stations={stations} />
+      )}
     </div>
   );
 }
