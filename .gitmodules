@@ -1,0 +1,3 @@
+[submodule "fleet-project"]
+	path = fleet-project
+	url = https://github.com/MurtazaSaherwala/vehicle-battery-tracker
