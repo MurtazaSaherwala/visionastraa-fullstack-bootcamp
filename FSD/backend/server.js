@@ -1,86 +1,54 @@
-const express = require("express");
-const cors = require("cors");
-const jwt = require("jsonwebtoken");
+import express from "express";
+import http from "http";
+import { Server } from "socket.io";
 
 const app = express();
+const server = http.createServer(app);
 
-app.use(cors({
-  origin: "http://localhost:3000"
-}));
-
-app.use(express.json());
-
-const SECRET_KEY = "secretkey";
-
-app.post("/register", (req, res) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({
-      message: "Email and password required"
-    });
+const io = new Server(server, {
+  cors: {
+    origin: "*"
   }
-
-
-  res.json({
-    message: "User registered successfully"
-  });
 });
 
-app.post("/login", (req, res) => {
-  const { email, password } = req.body;
+const vehicles = {
+  "vehicle-101": { lat: 12.9716, lng: 77.5946 },
+  "vehicle-202": { lat: 12.9725, lng: 77.5930 }
+};
 
-
-  if (email === "admin@test.com" && password === "1234") {
-
-    const token = jwt.sign(
-      { email: email, role: "admin" },
-      SECRET_KEY,
-      { expiresIn: "1h" }
-    );
-
-    return res.json({
-      message: "Login successful",
-      token
-    });
-  }
-
-  res.status(401).json({
-    message: "Invalid credentials"
-  });
-});
-
-
-function verifyToken(req, res, next) {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    return res.status(401).json({
-      message: "No token provided"
-    });
-  }
-
-  const token = authHeader.split(" ")[1];
-
-  try {
-    const decoded = jwt.verify(token, SECRET_KEY);
-    req.user = decoded;
-    next();
-  } catch (error) {
-    return res.status(401).json({
-      message: "Invalid or expired token"
-    });
+function moveVehicles() {
+  for (let id in vehicles) {
+    vehicles[id].lat += (Math.random() - 0.5) * 0.001;
+    vehicles[id].lng += (Math.random() - 0.5) * 0.001;
   }
 }
 
 
-app.get("/dashboard", verifyToken, (req, res) => {
-  res.json({
-    message: "Welcome to dashboard",
-    user: req.user
+
+io.on("connection", (socket) => {
+  console.log("Client connected:", socket.id);
+
+  socket.on("joinVehicle", (vehicleId) => {
+    socket.join(vehicleId);
+
+    if (vehicles[vehicleId]) {
+      socket.emit("locationUpdate", vehicles[vehicleId]);
+    }
+  });
+
+  socket.on("disconnect", () => {
+    console.log("Client disconnected:", socket.id);
   });
 });
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+setInterval(() => {
+  moveVehicles();
+
+  for (let id in vehicles) {
+    io.to(id).emit("locationUpdate", vehicles[id]);
+  }
+}, 3000);
+
+server.listen(3000, () => {
+  console.log("Socket server running on port 3000");
 });
