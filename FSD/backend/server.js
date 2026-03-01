@@ -1,35 +1,86 @@
-require("dotenv").config();
 const express = require("express");
-const mongoose = require("mongoose");
-const authRoutes = require("./routes/authRoutes");
-const dataRoutes = require("./routes/dataRoutes")
+const cors = require("cors");
+const jwt = require("jsonwebtoken");
 
 const app = express();
-app.use(express.json())
 
-// const crypto = require("crypto");
-// const hash = crypto.createHash("sha256")
-// .update("hello124")
-// .digest("hex");
-// console.log(hash);
-// 27cc6994fc1c01ce6659c6bddca9b69c4c6a9418065e612c69d110b3f7b11f8a
-// 0adab7ae55361051e894624d2e8f35438e7193f160c8de94e72190142cb02d12
+app.use(cors({
+  origin: "http://localhost:3000"
+}));
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB Connected");
+app.use(express.json());
 
-    app.listen(3000, () => {
-      console.log("Server running on port 3000");
+const SECRET_KEY = "secretkey";
+
+app.post("/register", (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({
+      message: "Email and password required"
     });
-  })
-  .catch((err) => {
-    console.error("DB connection failed:", err.message);
+  }
+
+
+  res.json({
+    message: "User registered successfully"
   });
+});
 
-app.use("/api/auth", authRoutes);
-app.use("/api/data" , dataRoutes);
+app.post("/login", (req, res) => {
+  const { email, password } = req.body;
 
-app.get("/", (req, res) => {
-  res.json({ message : "Server is running" })
-})
+
+  if (email === "admin@test.com" && password === "1234") {
+
+    const token = jwt.sign(
+      { email: email, role: "admin" },
+      SECRET_KEY,
+      { expiresIn: "1h" }
+    );
+
+    return res.json({
+      message: "Login successful",
+      token
+    });
+  }
+
+  res.status(401).json({
+    message: "Invalid credentials"
+  });
+});
+
+
+function verifyToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).json({
+      message: "No token provided"
+    });
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  try {
+    const decoded = jwt.verify(token, SECRET_KEY);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      message: "Invalid or expired token"
+    });
+  }
+}
+
+
+app.get("/dashboard", verifyToken, (req, res) => {
+  res.json({
+    message: "Welcome to dashboard",
+    user: req.user
+  });
+});
+
+app.listen(5000, () => {
+  console.log("Server running on port 5000");
+});
